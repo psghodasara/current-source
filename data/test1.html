@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>Mobile Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #f9f9f9;
+        }
+
+        .container {
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            background: #fff;
+            border-radius: 8px;
+        }
+
+        .title {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .number-display {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px; /* Even spacing between buttons */
+            margin-bottom: 10px;
+        }
+
+        .button {
+            font-size: 1.2em;
+            width: 80px; /* Fixed button size */
+            height: 40px;
+            border: none;
+            border-radius: 5px;
+            background-color: #007bff;
+            color: #fff;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .button:active {
+            background-color: #0056b3;
+        }
+
+        .ok-button {
+            margin-top: 20px;
+            width: 100%;
+            padding: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>ESP8266 Number Adjuster</h1>
+    <div class='container'>
+		<div class='number-display' id='volt0'>0.0000</div>
+		<div class='title'>Number Adjuster</div>
+        <div class='number-display' id='number-display'>00000</div>
+        
+        <div class='button-row'>
+            <button class='button' id='decrement-100' onclick='updateValue(-100)'>---</button>
+            <button class='button' id='increment-100' onclick='updateValue(100)'>+++</button>
+        </div>
+        <div class='button-row'>
+            <button class='button' id='decrement-10' onclick='updateValue(-10)'>--</button>
+            <button class='button' id='increment-10' onclick='updateValue(10)'>++</button>
+        </div>
+        <div class='button-row'>
+            <button class='button' id='decrement-1' onclick='updateValue(-1)'>-</button>
+            <button class='button' id='increment-1' onclick='updateValue(1)'>+</button>
+        </div>
+    </div>
+	<div class='container'>
+        <div class='title'>Number Adjuster2</div>
+        <div class='number-display' id='number-display2'>00000</div>
+        
+        <div class='button-row'>
+            <button class='button' id='decrement-100' onclick='updateValue2(-100)'>---</button>
+            <button class='button' id='increment-100' onclick='updateValue2(100)'>+++</button>
+        </div>
+        <div class='button-row'>
+            <button class='button' id='decrement-10' onclick='updateValue2(-10)'>--</button>
+            <button class='button' id='increment-10' onclick='updateValue2(10)'>++</button>
+        </div>
+        <div class='button-row'>
+            <button class='button' id='decrement-1' onclick='updateValue2(-1)'>-</button>
+            <button class='button' id='increment-1' onclick='updateValue2(1)'>+</button>
+        </div>
+    </div>	
+	<div id='div0'>MODE
+      <label class='switch'>
+        <input type='checkbox' name='s0' id='s0' onclick='updateValue3()'>
+        <span class='slider round'></span>
+      </label>
+    </div>
+    <script>
+        async function fetchValue() {
+            const response = await fetch('/get-voltage');
+            const data = await response.text();
+            document.getElementById('volt0').textContent = data.toString();
+        }
+		async function updateValue(change) {
+            const response = await fetch('/update-value', {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain' },
+                body: change
+            });
+            const data = await response.json();
+            document.getElementById('number-display').textContent = data.toString().padStart(5, '0');
+        }
+		async function updateValue2(change) {
+            const response = await fetch('/update-value2', {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain' },
+                body: change
+            });
+            const data2 = await response.json();
+            document.getElementById('number-display2').textContent = data2.toString().padStart(5, '0');
+        }
+		async function updateValue3() {
+			var swStatusMessage;
+			checkBox = document.getElementById('s0');
+			if (checkBox.checked == true){
+				swStatusMessage = 1;
+			}
+			else{
+				swStatusMessage = 0;
+			}
+            const response = await fetch('/update-value3', {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain' },
+                body: swStatusMessage
+            });
+        }
+		setInterval(fetchValue, 1000); // Fetch value every 1 second
+    </script>
+</body>
+</html>
